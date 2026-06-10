@@ -41,27 +41,22 @@ function ResultPage() {
       if (alreadySavedId) {
         setSavedId(alreadySavedId);
       } else {
-        const { data: inserted, error: insErr } = await supabase
-          .from("participants")
-          .insert({
-            name: session.name,
-            hospital: session.hospital,
-            stage1_score: session.stage1Score,
-            stage2_score: session.stage2Score,
-            stage3_score: session.stage3Score,
-            stage1_attempts: session.stage1Attempts,
-            stage2_popped: session.stage2Popped,
-            stage3_cleared: session.stage3Cleared,
-          })
-          .select("id")
-          .maybeSingle();
+        const { error: insErr } = await supabase.from("participants").insert({
+          name: session.name,
+          hospital: session.hospital,
+          stage1_score: session.stage1Score,
+          stage2_score: session.stage2Score,
+          stage3_score: session.stage3Score,
+          stage1_attempts: session.stage1Attempts,
+          stage2_popped: session.stage2Popped,
+          stage3_cleared: session.stage3Cleared,
+        });
         if (insErr) {
           console.error(insErr);
           setError("결과 저장에 실패했습니다.");
-        } else if (inserted) {
-          setSavedId(inserted.id);
+        } else {
           try {
-            sessionStorage.setItem("icc_saved_id", inserted.id);
+            sessionStorage.setItem("icc_saved_id", "saved");
           } catch {
             // ignore
           }
